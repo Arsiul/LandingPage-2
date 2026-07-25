@@ -1,0 +1,93 @@
+---
+import Icon from './Icon.astro';
+import { testimonials } from '../data/site';
+---
+
+<section id="testimonios" class="relative overflow-hidden bg-white py-24 lg:py-32">
+  <div class="shell relative">
+    <div class="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      <!-- Encabezado -->
+      <div>
+        <span class="eyebrow" data-reveal>Testimonios</span>
+        <h2
+          class="mt-5 text-[clamp(1.9rem,4.2vw,2.9rem)] leading-[1.05] text-navy-900"
+          data-reveal
+          style="--reveal-delay:80ms"
+        >
+          El <span class="text-flame-500">78%</span> de<br class="hidden sm:block" />
+          nuestros contratos son repetición
+        </h2>
+        <p class="mt-5 text-[0.95rem] leading-relaxed text-steel-500" data-reveal style="--reveal-delay:150ms">
+          Clientes que vuelven o que nos recomiendan directamente. Estas son tres de las obras detrás de
+          ese número.
+        </p>
+
+        <div class="mt-8 flex items-center gap-4" data-reveal style="--reveal-delay:220ms">
+          <button
+            id="t-prev"
+            type="button"
+            aria-label="Testimonio anterior"
+            class="grid h-12 w-12 place-items-center border-2 border-steel-200 text-navy-900 transition hover:border-flame-500 hover:bg-flame-500 hover:text-white"
+          >
+            <Icon name="arrow-left" size={18} />
+          </button>
+          <button
+            id="t-next"
+            type="button"
+            aria-label="Siguiente testimonio"
+            class="grid h-12 w-12 place-items-center border-2 border-steel-200 text-navy-900 transition hover:border-flame-500 hover:bg-flame-500 hover:text-white"
+          >
+            <Icon name="arrow-right" size={18} />
+          </button>
+
+          <div class="ml-2 flex items-center gap-2">
+            {
+              testimonials.map((_, i) => (
+                <button
+                  type="button"
+                  data-dot
+                  aria-label={`Ir al testimonio ${i + 1}`}
+                  class:list={[
+                    'h-1.5 bg-steel-300 transition-all duration-300',
+                    i === 0 ? 'is-active w-8 bg-flame-500' : 'w-4',
+                  ]}
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Carrusel -->
+      <div class="relative -my-8 overflow-hidden py-8" data-reveal style="--reveal-delay:200ms">
+        <div id="testimonial-track" class="flex transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]">
+          {
+            testimonials.map((item) => (
+              <figure class="w-full shrink-0 px-3">
+                <div class="relative border border-steel-200 bg-white p-8 shadow-block-lg lg:p-10">
+                  <Icon name="quote" size={44} filled class="text-flame-100" />
+
+                  <blockquote class="mt-5 text-[1.05rem] leading-relaxed text-navy-800">
+                    “{item.quote}”
+                  </blockquote>
+
+                  <div class="mt-7 flex items-center gap-1 text-flame-500">
+                    {Array.from({ length: item.rating }).map(() => (
+                      <Icon name="star" size={16} filled />
+                    ))}
+                  </div>
+
+                  <figcaption class="mt-5 border-t border-steel-200 pt-5">
+                    <span class="block text-base font-extrabold text-navy-900">{item.name}</span>
+                    <span class="mt-0.5 block text-[0.8rem] text-steel-500">{item.role}</span>
+                  </figcaption>
+                </div>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

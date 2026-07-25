@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Demo site: there are no private areas to exclude.
+Sitemap: https://constructorarea.example/sitemap.xml

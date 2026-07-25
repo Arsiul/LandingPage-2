@@ -1,0 +1,121 @@
+---
+import Icon from './Icon.astro';
+import { advantages, skills } from '../data/site';
+import { srcSet, unsplash, WIDTHS } from '../lib/img';
+
+const WHY_IMAGE = 'https://images.unsplash.com/photo-1503387762-592deb58ef4e';
+---
+
+<section
+  id="por-que"
+  class="relative isolate overflow-hidden bg-navy-950 py-24 lg:py-32"
+  aria-label="Por qué elegirnos"
+>
+  <div class="absolute inset-0 -z-20 photo opacity-25">
+    <img
+      src={unsplash(WHY_IMAGE, 1280)}
+      srcset={srcSet(WHY_IMAGE, WIDTHS.hero)}
+      sizes="100vw"
+      alt=""
+      width="1280"
+      height="853"
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover"
+    />
+  </div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/95 to-navy-950/80"></div>
+  <div class="absolute inset-0 -z-10 blueprint opacity-50"></div>
+
+  <div class="shell relative grid items-start gap-16 lg:grid-cols-2 lg:gap-20">
+    <!-- Ventajas -->
+    <div>
+      <span class="eyebrow" data-reveal>Por qué elegirnos</span>
+
+      <h2
+        class="mt-5 text-[clamp(2rem,4.4vw,3rem)] leading-[1.05] text-white"
+        data-reveal
+        style="--reveal-delay:80ms"
+      >
+        Cuatro números que<br class="hidden sm:block" />
+        <span class="text-flame-500">sí podemos sostener</span>
+      </h2>
+
+      <p class="mt-5 max-w-lg text-[0.975rem] leading-relaxed text-navy-200" data-reveal style="--reveal-delay:150ms">
+        No prometemos "calidad" ni "compromiso". Estos cuatro indicadores están auditados y los repetimos
+        en cada contrato que firmamos.
+      </p>
+
+      <dl class="mt-12 border-t border-white/10">
+        {
+          advantages.map((item, i) => (
+            <div
+              class="group flex items-start gap-6 border-b border-white/10 py-7 transition-colors duration-400 hover:bg-white/[0.04] sm:gap-8"
+              data-reveal
+              style={`--reveal-delay:${200 + i * 90}ms`}
+            >
+              <dt class="order-2 min-w-0">
+                <span class="flex items-center gap-2.5 text-[1.02rem] font-bold text-white">
+                  <Icon name={item.icon} size={17} class="shrink-0 text-flame-500" />
+                  {item.title}
+                </span>
+                <p class="mt-2 text-[0.86rem] leading-relaxed text-navy-200">{item.text}</p>
+              </dt>
+
+              <dd class="order-1 w-[4.5rem] shrink-0 font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] text-flame-500 sm:w-24 sm:text-[3.1rem]">
+                {item.figure}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <!-- Barras de capacidad -->
+    <div class="lg:pt-14">
+      <div class="border border-white/10 bg-navy-900/70 p-8 backdrop-blur lg:p-10" data-reveal>
+        <h3 class="text-xl font-extrabold text-white">Nuestras capacidades</h3>
+        <p class="mt-2 text-[0.88rem] text-navy-200">
+          Índices de desempeño medidos sobre las obras cerradas en los últimos 24 meses.
+        </p>
+
+        <div class="mt-8 space-y-7">
+          {
+            skills.map((skill) => (
+              <div>
+                <div class="flex items-baseline justify-between">
+                  <span class="text-[0.85rem] font-bold text-white">{skill.label}</span>
+                  <span class="font-display text-sm font-extrabold text-flame-500">{skill.value}%</span>
+                </div>
+                {/* La barra se anima con scaleX (compositor) en vez de width (layout) */}
+                <div
+                  class="mt-2.5 h-1.5 w-full overflow-hidden bg-white/10"
+                  role="progressbar"
+                  aria-valuenow={skill.value}
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label={skill.label}
+                >
+                  <div
+                    class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-flame-600 to-flame-400 transition-transform duration-[1400ms] ease-out will-change-transform"
+                    data-bar={skill.value}
+                  />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="mt-9 flex items-center gap-4 border-t border-white/10 pt-7">
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-flame-500 text-white">
+            <Icon name="hardhat" size={24} />
+          </span>
+          <p class="text-[0.86rem] leading-relaxed text-navy-200">
+            <strong class="text-white">Índice de accidentabilidad 0.4</strong> — muy por debajo del promedio
+            del sector construcción en Perú.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

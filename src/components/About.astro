@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+import { site } from '../data/site';
+
+const years = new Date().getFullYear() - site.founded;
+
+const pillars = [
+  {
+    icon: 'target',
+    title: 'Ingeniería y cuadrillas propias',
+    text: '187 personas en planilla permanente, no por obra. El residente que te asignan lleva en promedio 9 años en la empresa.',
+  },
+  {
+    icon: 'award',
+    title: 'Distinción interna de seguridad',
+    text: 'Tres años consecutivos sin accidentes incapacitantes en obras mayores, con auditoría externa anual.',
+  },
+];
+---
+
+<section id="nosotros" class="relative overflow-hidden bg-steel-50 py-24 lg:py-32">
+  <span class="watermark absolute right-6 top-14 text-[clamp(4rem,12vw,10rem)] leading-none" aria-hidden="true">
+    Nosotros
+  </span>
+
+  <div class="shell relative grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+    <!-- Collage -->
+    <div class="relative" data-reveal>
+      <div class="dotgrid absolute -left-6 -top-6 h-28 w-28 text-navy-300 opacity-60" aria-hidden="true"></div>
+
+      <div class="photo photo-zoom relative ml-auto aspect-[4/3] w-[88%] shadow-block-lg">
+        <Picture
+          src="https://images.unsplash.com/photo-1565008447742-97f6f38c985c"
+          alt="Nave industrial de ConstructorArea en fase de montaje de estructura metálica"
+          width={1000}
+          height={750}
+          variant="half"
+          sizes="(min-width: 1024px) 40vw, 85vw"
+        />
+      </div>
+
+      <div class="photo photo-zoom absolute -bottom-12 left-0 aspect-[4/3] w-[52%] border-[10px] border-steel-50 shadow-block-lg">
+        <Picture
+          src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1"
+          alt="Soldador de ConstructorArea aplicando cordón en una viga de acero"
+          width={700}
+          height={525}
+          variant="card"
+          sizes="(min-width: 1024px) 24vw, 50vw"
+        />
+      </div>
+
+      <div class="dotgrid absolute -bottom-16 right-8 h-24 w-24 text-flame-300 opacity-70" aria-hidden="true"></div>
+
+      <!-- Badge de años -->
+      <div class="absolute -top-5 left-4 hidden bg-flame-500 px-6 py-5 text-white shadow-xl sm:block clip-tab">
+        <span class="block font-display text-4xl font-extrabold leading-none">{years}</span>
+        <span class="mt-1 block text-[0.68rem] font-bold uppercase tracking-[0.16em] text-white/85">
+          Años de<br />experiencia
+        </span>
+      </div>
+    </div>
+
+    <!-- Contenido -->
+    <div class="mt-16 lg:mt-0">
+      <span class="eyebrow" data-reveal>Quiénes somos</span>
+
+      <h2
+        class="mt-5 text-[clamp(2rem,4.4vw,3rem)] leading-[1.05] text-navy-900"
+        data-reveal
+        style="--reveal-delay:80ms"
+      >
+        Empezamos con un<br class="hidden sm:block" />
+        taller de <span class="text-flame-500">3 soldadores</span>
+      </h2>
+
+      <p class="mt-5 text-[0.975rem] leading-relaxed text-steel-500" data-reveal style="--reveal-delay:150ms">
+        Eso era ConstructorArea en {site.founded}. Hoy operamos un taller de 2 400 m² con puente grúa de 20 t,
+        una flota de 34 equipos y frentes activos en Lima, Ica, Arequipa, La Libertad y Tacna. Lo que no
+        cambió es que la ingeniería y las cuadrillas siguen siendo nuestras.
+      </p>
+
+      <div class="mt-9 space-y-7">
+        {
+          pillars.map((pillar, i) => (
+            <div class="flex gap-5" data-reveal style={`--reveal-delay:${220 + i * 100}ms`}>
+              <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-flame-50 text-flame-500">
+                <Icon name={pillar.icon} size={26} />
+              </span>
+              <div>
+                <h3 class="text-base font-extrabold text-navy-900">{pillar.title}</h3>
+                <p class="mt-1.5 text-[0.9rem] leading-relaxed text-steel-500">{pillar.text}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-10 flex flex-wrap items-center gap-6" data-reveal style="--reveal-delay:420ms">
+        <a href="#proyectos" class="btn btn-primary">
+          Conócenos más
+          <Icon name="arrow-right" size={15} />
+        </a>
+
+        <a href={site.phoneHref} class="group flex items-center gap-3">
+          <span class="grid h-12 w-12 place-items-center rounded-full bg-navy-900 text-white transition group-hover:bg-flame-500">
+            <Icon name="phone" size={19} />
+          </span>
+          <span class="leading-tight">
+            <span class="block text-[0.7rem] font-bold uppercase tracking-[0.16em] text-steel-400">
+              ¿Tienes una consulta?
+            </span>
+            <span class="block text-base font-extrabold text-navy-900 group-hover:text-flame-500">
+              {site.phone}
+            </span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

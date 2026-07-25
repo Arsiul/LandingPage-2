@@ -1,0 +1,87 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { team, site } from '../data/site';
+---
+
+<section id="equipo" class="relative overflow-hidden bg-steel-50 py-24 lg:py-32">
+  <div class="shell relative">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <SectionHead
+        eyebrow="Quién ejecuta"
+        title="Los que firman"
+        highlight="cada obra"
+        text="Dirección técnica con colegiatura vigente y un promedio de 14 años de campo. Conoces al residente y al supervisor SSOMA antes de firmar."
+        class="max-w-lg"
+      />
+
+      <p
+        class="shrink-0 font-mono text-[0.68rem] font-semibold uppercase leading-relaxed tracking-[0.14em] text-steel-400 sm:pb-2 sm:text-right"
+        data-reveal
+        style="--reveal-delay:200ms"
+      >
+        Ingenieros colegiados<br />
+        <span class="text-flame-500">4 de 4</span>
+      </p>
+    </div>
+
+    <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        team.map((member, i) => (
+          <article
+            class:list={['group text-center', i % 2 === 1 && 'lg:mt-12']}
+            data-reveal
+            style={`--reveal-delay:${i * 100}ms`}
+          >
+            {/* Avatar de iniciales: sin fotografía de una persona real */}
+            <div class="relative aspect-[4/5] overflow-hidden bg-navy-900">
+              <span class="absolute inset-0 blueprint opacity-70" aria-hidden="true" />
+              <span
+                class="absolute -right-6 -top-8 h-32 w-32 rotate-45 bg-flame-500/15 transition-transform duration-700 group-hover:rotate-[75deg]"
+                aria-hidden="true"
+              />
+
+              <div class="relative flex h-full flex-col items-center justify-center gap-4">
+                <span class="font-display text-[3.4rem] font-extrabold leading-none tracking-[-0.05em] text-white/90 transition-transform duration-500 group-hover:scale-110">
+                  {member.initials}
+                </span>
+                <span class="grid h-11 w-11 place-items-center rounded-full bg-flame-500 text-white">
+                  <Icon name={member.icon} size={20} />
+                </span>
+              </div>
+
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+              <div class="absolute inset-x-0 bottom-0 flex translate-y-4 justify-center gap-2 p-5 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                {(
+                  [
+                    ['linkedin', 'LinkedIn', '#'],
+                    ['facebook', 'Facebook', '#'],
+                    ['mail', 'Correo', `mailto:${site.email}`],
+                  ] as const
+                ).map(([icon, red, href]) => (
+                  <a
+                    href={href}
+                    aria-label={`${red} de ${member.name}`}
+                    class="grid h-10 w-10 place-items-center bg-white/10 text-white backdrop-blur transition hover:bg-flame-500"
+                  >
+                    <Icon name={icon} size={16} />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div class="relative -mt-7 mx-4 bg-white px-4 py-5 shadow-block-md transition-all duration-500 group-hover:bg-navy-900 group-hover:shadow-block-lg">
+              <h3 class="text-base font-extrabold text-navy-900 transition-colors duration-500 group-hover:text-white">
+                {member.name}
+              </h3>
+              <p class="mt-1 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-flame-500">
+                {member.role}
+              </p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

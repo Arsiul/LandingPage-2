@@ -1,0 +1,419 @@
+---
+import '../styles/global.css';
+import { site, faqs, services } from '../data/site';
+import { HERO_IMAGE, HERO_SIZES, srcSet, unsplash, WIDTHS } from '../lib/img';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Permite marcar páginas auxiliares (404) como no indexables. */
+  noindex?: boolean;
+}
+
+const {
+  title = `${site.brandFull} — ${site.tagline}`,
+  description = site.description,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://constructorarea.example').href;
+const ogImage = unsplash(HERO_IMAGE, 1200);
+
+const FONTS_HREF =
+  'https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+
+/* ---- Datos estructurados (Schema.org) ---- */
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  '@id': `${canonical}#organizacion`,
+  name: site.brandFull,
+  alternateName: site.brand,
+  description: site.description,
+  url: canonical,
+  logo: `${canonical.replace(/\/$/, '')}/favicon.svg`,
+  image: ogImage,
+  telephone: site.phone,
+  email: site.email,
+  foundingDate: String(site.founded),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. Ejemplo 1234',
+    addressLocality: 'Lima',
+    addressCountry: 'PE',
+  },
+  areaServed: { '@type': 'Country', name: 'Perú' },
+  openingHours: ['Mo-Fr 08:00-18:00', 'Sa 08:00-13:00'],
+  makesOffer: services.map((s) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: s.title, description: s.text },
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.brandFull,
+  url: canonical,
+  inLanguage: 'es-PE',
+};
+---
+
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+
+    <meta name="theme-color" content="#0d1638" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Cuadrilla de ConstructorArea trabajando en obra" />
+    <meta property="og:locale" content="es_PE" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Cuadrilla de ConstructorArea trabajando en obra" />
+
+    <!-- Conexiones anticipadas a los orígenes externos que sí se usan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    <!-- LCP: la imagen del hero se descubre antes de que el parser llegue a ella -->
+    <link
+      rel="preload"
+      as="image"
+      href={unsplash(HERO_IMAGE, 1600)}
+      imagesrcset={srcSet(HERO_IMAGE, WIDTHS.hero)}
+      imagesizes={HERO_SIZES}
+      fetchpriority="high"
+    />
+
+    <!-- Fuentes sin bloquear el render: se aplican en cuanto llegan -->
+    <link rel="preload" as="style" href={FONTS_HREF} />
+    <link rel="stylesheet" href={FONTS_HREF} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={FONTS_HREF} /></noscript>
+
+    <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} is:inline />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} is:inline />
+    <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} is:inline />
+  </head>
+
+  <body class="antialiased">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[999] focus:bg-navy-900 focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-white"
+      >Saltar al contenido</a
+    >
+
+    <slot />
+
+    <!-- Astro lo empaqueta, minifica y lo sirve como type="module" (diferido por defecto) -->
+    <script>
+      // ---------- Reveal on scroll ----------
+      (() => {
+        const targets = document.querySelectorAll('[data-reveal]');
+        if (!('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+        );
+        targets.forEach((el) => io.observe(el));
+      })();
+
+      // ---------- Contadores ----------
+      (() => {
+        const counters = document.querySelectorAll('[data-count]');
+        if (!counters.length) return;
+
+        const run = (el) => {
+          const target = Number(el.dataset.count || 0);
+          const duration = 1600;
+          const start = performance.now();
+          const format = (n) =>
+            target >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(n));
+
+          const tick = (now) => {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = format(target * eased);
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        };
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              run(entry.target);
+              io.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.5 }
+        );
+        counters.forEach((el) => io.observe(el));
+      })();
+
+      // ---------- Barras de habilidad ----------
+      (() => {
+        const bars = document.querySelectorAll('[data-bar]');
+        if (!bars.length) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target;
+              el.style.transform = `scaleX(${Number(el.dataset.bar) / 100})`;
+              io.unobserve(el);
+            });
+          },
+          { threshold: 0.4 }
+        );
+        bars.forEach((el) => io.observe(el));
+      })();
+
+      // ---------- Header sticky + menú móvil ----------
+      (() => {
+        const header = document.getElementById('site-header');
+        const toggle = document.getElementById('menu-toggle');
+        const panel = document.getElementById('mobile-menu');
+        const backdrop = document.getElementById('menu-backdrop');
+
+        if (header) {
+          const onScroll = () => header.classList.toggle('is-stuck', window.scrollY > 40);
+          onScroll();
+          window.addEventListener('scroll', onScroll, { passive: true });
+        }
+
+        const closeMenu = () => {
+          panel?.classList.remove('is-open');
+          backdrop?.classList.remove('is-open');
+          toggle?.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+        };
+
+        toggle?.addEventListener('click', () => {
+          const isOpen = panel?.classList.toggle('is-open');
+          backdrop?.classList.toggle('is-open', isOpen);
+          toggle.setAttribute('aria-expanded', String(!!isOpen));
+          document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+
+        backdrop?.addEventListener('click', closeMenu);
+        panel?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+        document.addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu());
+      })();
+
+      // ---------- Nav activo por sección ----------
+      (() => {
+        const links = [...document.querySelectorAll('[data-navlink]')];
+        const sections = links
+          .map((l) => document.querySelector(l.getAttribute('href')))
+          .filter(Boolean);
+        if (!sections.length) return;
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              links.forEach((l) =>
+                l.classList.toggle('is-active', l.getAttribute('href') === '#' + entry.target.id)
+              );
+            });
+          },
+          { rootMargin: '-45% 0px -50% 0px' }
+        );
+        sections.forEach((s) => io.observe(s));
+      })();
+
+      // ---------- Filtro de proyectos ----------
+      (() => {
+        const buttons = document.querySelectorAll('[data-filter]');
+        const items = document.querySelectorAll('[data-category]');
+        if (!buttons.length) return;
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            buttons.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+            let shown = 0;
+            items.forEach((item) => {
+              const show = filter === 'todos' || item.dataset.category === filter;
+              item.classList.toggle('hidden', !show);
+              item.setAttribute('aria-hidden', String(!show));
+              if (show) shown++;
+            });
+            const status = document.getElementById('filter-status');
+            if (status) status.textContent = `${shown} proyectos mostrados`;
+          });
+        });
+      })();
+
+      // ---------- Testimonios ----------
+      (() => {
+        const track = document.getElementById('testimonial-track');
+        if (!track) return;
+        const slides = [...track.children];
+        const dots = document.querySelectorAll('[data-dot]');
+        let index = 0;
+
+        const go = (i) => {
+          index = (i + slides.length) % slides.length;
+          track.style.transform = `translateX(-${index * 100}%)`;
+          dots.forEach((d, di) => {
+            d.classList.toggle('is-active', di === index);
+            d.setAttribute('aria-selected', String(di === index));
+          });
+          slides.forEach((s, si) => s.setAttribute('aria-hidden', String(si !== index)));
+        };
+
+        dots.forEach((d, di) => d.addEventListener('click', () => go(di)));
+        document.getElementById('t-prev')?.addEventListener('click', () => go(index - 1));
+        document.getElementById('t-next')?.addEventListener('click', () => go(index + 1));
+
+        // El autoplay se detiene al pasar el ratón, al enfocar con teclado y si el
+        // usuario pidió menos movimiento.
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let timer = reduce ? null : setInterval(() => go(index + 1), 6500);
+        const stop = () => timer && clearInterval(timer);
+        const start = () => {
+          if (!reduce) timer = setInterval(() => go(index + 1), 6500);
+        };
+
+        const region = track.parentElement;
+        region?.addEventListener('mouseenter', stop);
+        region?.addEventListener('mouseleave', start);
+        region?.addEventListener('focusin', stop);
+        region?.addEventListener('focusout', start);
+      })();
+
+      // ---------- Manejadores que antes eran atributos on* en el HTML ----------
+      (() => {
+        document
+          .getElementById('menu-close')
+          ?.addEventListener('click', () => document.getElementById('menu-toggle')?.click());
+
+        const news = document.getElementById('newsletter-form');
+        news?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const note = document.getElementById('newsletter-note');
+          if (note) note.textContent = 'Demostración: el correo no se envía a ningún servidor.';
+          news.reset();
+        });
+      })();
+
+      // ---------- Formulario de cotización ----------
+      (() => {
+        const form = document.getElementById('quote-form');
+        if (!form) return;
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = new FormData(form);
+          const msg =
+            `Hola, soy ${data.get('nombre')}.%0A` +
+            `Servicio: ${data.get('servicio')}%0A` +
+            `Teléfono: ${data.get('telefono')}%0A` +
+            `Detalle: ${data.get('mensaje')}`;
+          window.open(`https://wa.me/${form.dataset.wa}?text=${msg}`, '_blank', 'noopener');
+        });
+      })();
+    </script>
+
+    <style is:global>
+      #site-header {
+        transition:
+          background-color 0.35s ease,
+          box-shadow 0.35s ease,
+          padding 0.35s ease;
+      }
+
+      #site-header.is-stuck {
+        background: rgba(7, 13, 35, 0.96);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.8);
+      }
+
+      #mobile-menu {
+        transform: translateX(100%);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #mobile-menu.is-open {
+        transform: translateX(0);
+      }
+
+      #menu-backdrop {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+
+      #menu-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      [data-navlink].is-active {
+        color: #f4511e;
+      }
+
+      [data-filter].is-active {
+        background: #f4511e;
+        color: #fff;
+        border-color: #f4511e;
+      }
+
+      [data-dot].is-active {
+        background: #f4511e;
+        width: 2rem;
+      }
+    </style>
+  </body>
+</html>

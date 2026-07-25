@@ -1,0 +1,66 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  highlight?: string;
+  text?: string;
+  /** Por defecto a la izquierda: el centrado se reserva para las secciones que lo justifican. */
+  align?: 'center' | 'left';
+  watermark?: string;
+  variant?: 'light' | 'dark';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  highlight,
+  text,
+  align = 'left',
+  watermark,
+  variant = 'light',
+  class: className = '',
+} = Astro.props;
+
+const isCenter = align === 'center';
+const titleColor = variant === 'dark' ? 'text-white' : 'text-navy-900';
+const textColor = variant === 'dark' ? 'text-navy-200' : 'text-steel-500';
+---
+
+<div class={`relative ${isCenter ? 'mx-auto max-w-2xl text-center' : 'max-w-xl'} ${className}`}>
+  {
+    watermark && (
+      <span
+        class:list={[
+          'watermark pointer-events-none absolute -top-8 text-[clamp(3rem,8vw,5.5rem)] leading-none',
+          variant === 'dark' && 'watermark-light',
+          isCenter ? 'left-1/2 -translate-x-1/2' : 'left-0',
+        ]}
+        aria-hidden="true"
+      >
+        {watermark}
+      </span>
+    )
+  }
+
+  <div class="relative">
+    <span class={`eyebrow ${isCenter ? 'justify-center' : ''}`} data-reveal>{eyebrow}</span>
+
+    <h2
+      class={`mt-5 text-[clamp(1.9rem,4.2vw,3rem)] leading-[1.08] ${titleColor}`}
+      data-reveal
+      style="--reveal-delay:80ms"
+    >
+      {title}
+      {highlight && <span class="text-flame-500"> {highlight}</span>}
+    </h2>
+
+    {
+      text && (
+        <p class={`mt-5 text-[0.975rem] leading-relaxed ${textColor}`} data-reveal style="--reveal-delay:160ms">
+          {text}
+        </p>
+      )
+    }
+  </div>
+</div>

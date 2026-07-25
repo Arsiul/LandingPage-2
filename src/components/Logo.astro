@@ -1,0 +1,21 @@
+---
+interface Props {
+  class?: string;
+  variant?: 'light' | 'dark';
+}
+
+const { class: className = '', variant = 'light' } = Astro.props;
+const textColor = variant === 'light' ? 'text-white' : 'text-navy-900';
+---
+
+<a
+  href="#inicio"
+  class={`group inline-flex shrink-0 items-center ${className}`}
+  aria-label="ConstructorArea — inicio"
+>
+  <span
+    class={`font-display text-[1.25rem] font-extrabold leading-none tracking-[-0.03em] transition-opacity duration-300 group-hover:opacity-85 sm:text-[1.45rem] ${textColor}`}
+  >
+    Constructor<span class="text-flame-500">Area</span>
+  </span>
+</a>

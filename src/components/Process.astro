@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import { processSteps } from '../data/site';
+---
+
+<section id="proceso" class="relative overflow-hidden bg-white py-24 lg:py-32">
+  <!-- Ilustración propia: obrero con taladro sobre la retícula -->
+  <div class="pointer-events-none absolute -right-16 top-28 hidden animate-float-slow opacity-80 xl:block" aria-hidden="true">
+    <svg viewBox="0 0 200 200" class="h-64 w-64">
+      <circle cx="100" cy="100" r="78" fill="#fff4ee" />
+      <circle cx="100" cy="100" r="78" fill="none" stroke="#ffc4a6" stroke-width="1.5" stroke-dasharray="5 8" />
+      <g stroke="#0d1638" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M76 70a16 16 0 0 1 32 0" fill="#ffb703" stroke="#0d1638" />
+        <path d="M68 72h48" />
+        <circle cx="92" cy="88" r="11" fill="#fff" />
+        <path d="M92 99v26M92 108l22 9M92 108l-20 12M92 125l-8 26M92 125l14 26" />
+        <path d="M114 117l16-24" stroke="#f4511e" stroke-width="7" />
+        <path d="M128 92l8-12" stroke="#f4511e" stroke-width="11" />
+      </g>
+      <path d="M46 152h108" stroke="#0d1638" stroke-width="5" stroke-linecap="round" />
+      <path d="M62 152l6-12M84 152l4-10M124 152l6-11" stroke="#b0bce6" stroke-width="3" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <div class="shell relative">
+    <div class="max-w-2xl">
+      <span class="eyebrow" data-reveal>Cómo trabajamos</span>
+      <h2 class="mt-5 text-[clamp(2rem,4.6vw,3.25rem)] leading-[1.05] text-navy-900" data-reveal style="--reveal-delay:80ms">
+        De la visita técnica<br class="hidden sm:block" />
+        a la <span class="text-flame-500">puesta en marcha</span>
+      </h2>
+      <p class="mt-5 text-[0.975rem] leading-relaxed text-steel-500" data-reveal style="--reveal-delay:150ms">
+        Cada etapa tiene un entregable con nombre y fecha. Si algo se mueve, te enteras el mismo viernes, no
+        en la valorización del mes siguiente.
+      </p>
+    </div>
+
+    <!-- Timeline -->
+    <ol class="relative mt-16 lg:mt-20">
+      <!-- Eje: a la izquierda en móvil, al centro en desktop -->
+      <span
+        class="absolute left-[1.4rem] top-2 bottom-2 w-px border-l-2 border-dashed border-steel-200 lg:left-1/2 lg:-translate-x-1/2"
+        aria-hidden="true"
+      ></span>
+
+      {
+        processSteps.map((step, i) => {
+          const isRight = i % 2 === 1;
+          return (
+            <li
+              class="relative grid grid-cols-[3rem_1fr] gap-x-6 pb-14 last:pb-0 lg:grid-cols-2 lg:gap-x-16"
+              data-reveal
+              style={`--reveal-delay:${i * 110}ms`}
+            >
+              {/* Nodo del eje */}
+              <span
+                class="relative z-10 mt-1 grid h-11 w-11 place-items-center rounded-full border-2 border-steel-200 bg-white shadow-block transition-colors duration-500 lg:absolute lg:left-1/2 lg:top-1 lg:-translate-x-1/2"
+                aria-hidden="true"
+              >
+                <Icon name={step.icon} size={19} class="text-flame-500" />
+              </span>
+
+              {/* Contenido: alterna de lado en desktop */}
+              <div
+                class:list={[
+                  'lg:col-span-1',
+                  isRight ? 'lg:col-start-2 lg:pl-12' : 'lg:col-start-1 lg:pr-12 lg:text-right',
+                ]}
+              >
+                <div class:list={['flex items-center gap-4', isRight ? '' : 'lg:justify-end']}>
+                  <span class="index-num text-[3.25rem]">{step.step}</span>
+                  <span class="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-flame-500">
+                    {step.time}
+                  </span>
+                </div>
+
+                <h3 class="mt-3 text-[1.3rem] leading-snug text-navy-900">{step.title}</h3>
+
+                <p class="mt-3 text-[0.9rem] leading-relaxed text-steel-500">{step.text}</p>
+
+                <p
+                  class:list={[
+                    'mt-4 inline-flex items-start gap-2 border-l-2 border-flame-500 bg-steel-50 px-4 py-2.5 text-left text-[0.82rem] font-semibold text-navy-800',
+                    !isRight && 'lg:border-l-0 lg:border-r-2 lg:pl-4 lg:pr-4 lg:text-right',
+                  ]}
+                >
+                  <Icon name="check-circle" size={15} class="mt-0.5 shrink-0 text-flame-500" />
+                  {step.deliverable}
+                </p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <!-- Cierre horizontal, no tarjeta -->
+    <div
+      class="mt-16 flex flex-col items-center justify-between gap-6 border-t-4 border-navy-900 bg-steel-50 px-8 py-8 sm:flex-row lg:px-12"
+      data-reveal
+    >
+      <div class="flex items-center gap-5 text-center sm:text-left">
+        <span class="hidden h-14 w-14 shrink-0 place-items-center rounded-full bg-flame-500 text-white sm:grid">
+          <Icon name="clock" size={26} />
+        </span>
+        <div>
+          <h3 class="text-lg text-navy-900">Cotización en 48 horas hábiles</h3>
+          <p class="mt-1 text-[0.9rem] text-steel-500">
+            Agenda la visita técnica y recibe presupuesto cerrado con cronograma valorizado.
+          </p>
+        </div>
+      </div>
+
+      <a href="#contacto" class="btn btn-primary shrink-0">
+        Agendar visita
+        <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+  </div>
+</section>

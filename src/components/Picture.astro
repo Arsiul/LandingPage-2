@@ -1,0 +1,46 @@
+---
+import { srcSet, unsplash, WIDTHS } from '../lib/img';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** width/height reservan el espacio y evitan CLS. */
+  width: number;
+  height: number;
+  /** Perfil de anchos según el hueco que ocupa la imagen en el layout. */
+  variant?: keyof typeof WIDTHS;
+  /** Ancho de visualización real, para que el navegador elija la fuente correcta. */
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  variant = 'card',
+  sizes = '(min-width: 1024px) 33vw, 100vw',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  class: className = '',
+} = Astro.props;
+
+const widths = WIDTHS[variant];
+const fallbackWidth = widths[widths.length - 1];
+---
+
+<img
+  src={unsplash(src, fallbackWidth)}
+  srcset={srcSet(src, widths)}
+  sizes={sizes}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={loading}
+  fetchpriority={fetchpriority}
+  decoding={loading === 'eager' ? 'sync' : 'async'}
+  class={className}
+/>

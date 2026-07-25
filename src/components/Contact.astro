@@ -1,0 +1,146 @@
+---
+import Icon from './Icon.astro';
+import { site, services } from '../data/site';
+
+const channels = [
+  { icon: 'map-pin', label: 'Oficina principal', value: site.address, href: '#' },
+  { icon: 'phone', label: 'Central de proyectos', value: site.phone, href: site.phoneHref },
+  { icon: 'mail', label: 'Correo de licitaciones', value: site.email, href: `mailto:${site.email}` },
+  { icon: 'clock', label: 'Horario de atención', value: site.hours, href: '#' },
+];
+---
+
+<section id="contacto" class="relative isolate overflow-hidden bg-navy-900 py-24 lg:py-32">
+  <div class="absolute inset-0 -z-10 blueprint opacity-60" aria-hidden="true"></div>
+  <div class="absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-flame-500/10 blur-3xl" aria-hidden="true"></div>
+
+  <div class="shell relative grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+    <!-- Información -->
+    <div>
+      <span class="eyebrow" data-reveal>Hablemos de tu proyecto</span>
+
+      <h2
+        class="mt-5 text-[clamp(1.9rem,4.2vw,2.9rem)] leading-[1.05] text-white"
+        data-reveal
+        style="--reveal-delay:80ms"
+      >
+        Solicita tu<br class="hidden sm:block" />
+        <span class="text-flame-500">cotización sin costo</span>
+      </h2>
+
+      <p class="mt-5 max-w-md text-[0.975rem] leading-relaxed text-navy-200" data-reveal style="--reveal-delay:150ms">
+        Cuéntanos qué necesitas construir. Coordinamos la visita técnica y en 48 horas hábiles recibes
+        presupuesto cerrado con cronograma.
+      </p>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        {
+          channels.map((channel, i) => (
+            <a
+              href={channel.href}
+              class="group flex items-start gap-4 border border-white/10 bg-white/[0.04] p-5 transition-colors duration-400 hover:border-flame-500/50 hover:bg-white/[0.08]"
+              data-reveal
+              style={`--reveal-delay:${200 + i * 80}ms`}
+            >
+              <span class="grid h-11 w-11 shrink-0 place-items-center bg-flame-500/15 text-flame-500 transition-colors duration-400 group-hover:bg-flame-500 group-hover:text-white">
+                <Icon name={channel.icon} size={20} />
+              </span>
+              <span class="leading-snug">
+                <span class="block text-[0.68rem] font-bold uppercase tracking-[0.16em] text-navy-300">
+                  {channel.label}
+                </span>
+                <span class="mt-1 block text-[0.88rem] font-semibold text-white">{channel.value}</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Emergencias -->
+      <div class="mt-8 flex items-center gap-4 border-l-4 border-flame-500 bg-white/[0.04] p-5" data-reveal>
+        <Icon name="bolt" size={24} class="shrink-0 text-flame-500" />
+        <p class="text-[0.88rem] leading-relaxed text-navy-200">
+          <strong class="text-white">Atención de emergencias 24/7</strong> para clientes con contrato de
+          mantenimiento: <a href={`tel:${site.emergency.replace(/\s/g, '')}`} class="font-bold text-flame-500 hover:underline">{site.emergency}</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="relative bg-white p-8 shadow-[0_40px_90px_-45px_rgba(0,0,0,0.7)] lg:p-10" data-reveal style="--reveal-delay:180ms">
+      <span class="absolute -top-4 left-8 bg-flame-500 px-5 py-2 text-[0.65rem] font-extrabold uppercase tracking-[0.2em] text-white clip-tab">
+        Formulario rápido
+      </span>
+
+      <h3 class="mt-4 text-xl font-extrabold text-navy-900">Cuéntanos qué necesitas</h3>
+      <p class="mt-2 text-[0.88rem] text-steel-500">
+        Al enviar se abrirá WhatsApp con tu mensaje listo para nuestro equipo.
+      </p>
+
+      <form id="quote-form" data-wa={site.whatsapp} class="mt-7 grid gap-5 sm:grid-cols-2">
+        <label class="block">
+          <span class="mb-2 block text-[0.72rem] font-extrabold uppercase tracking-[0.14em] text-navy-900">
+            Nombre completo
+          </span>
+          <input
+            type="text"
+            name="nombre"
+            required
+            placeholder="Ej. Ana Torres"
+            class="w-full border border-steel-200 bg-steel-50 px-4 py-3 text-sm text-navy-900 outline-none transition placeholder:text-steel-400 focus:border-flame-500 focus:bg-white"
+          />
+        </label>
+
+        <label class="block">
+          <span class="mb-2 block text-[0.72rem] font-extrabold uppercase tracking-[0.14em] text-navy-900">
+            Teléfono
+          </span>
+          <input
+            type="tel"
+            name="telefono"
+            required
+            placeholder="999 999 999"
+            class="w-full border border-steel-200 bg-steel-50 px-4 py-3 text-sm text-navy-900 outline-none transition placeholder:text-steel-400 focus:border-flame-500 focus:bg-white"
+          />
+        </label>
+
+        <label class="block sm:col-span-2">
+          <span class="mb-2 block text-[0.72rem] font-extrabold uppercase tracking-[0.14em] text-navy-900">
+            Servicio de interés
+          </span>
+          <select
+            name="servicio"
+            required
+            class="w-full appearance-none border border-steel-200 bg-steel-50 px-4 py-3 text-sm text-navy-900 outline-none transition focus:border-flame-500 focus:bg-white"
+          >
+            {services.map((service) => <option value={service.title}>{service.title}</option>)}
+            <option value="Otro / no estoy seguro">Otro / no estoy seguro</option>
+          </select>
+        </label>
+
+        <label class="block sm:col-span-2">
+          <span class="mb-2 block text-[0.72rem] font-extrabold uppercase tracking-[0.14em] text-navy-900">
+            Detalle del proyecto
+          </span>
+          <textarea
+            name="mensaje"
+            rows="4"
+            required
+            placeholder="Ubicación, metrado aproximado, plazo estimado…"
+            class="w-full resize-none border border-steel-200 bg-steel-50 px-4 py-3 text-sm text-navy-900 outline-none transition placeholder:text-steel-400 focus:border-flame-500 focus:bg-white"
+          ></textarea>
+        </label>
+
+        <button type="submit" class="btn btn-primary sm:col-span-2 w-full">
+          Enviar solicitud
+          <Icon name="arrow-right" size={15} />
+        </button>
+
+        <p class="sm:col-span-2 flex items-start gap-2 text-[0.75rem] leading-relaxed text-steel-400">
+          <Icon name="shield" size={14} class="mt-0.5 shrink-0 text-flame-500" />
+          Tus datos se usan únicamente para elaborar la propuesta. No compartimos información con terceros.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
